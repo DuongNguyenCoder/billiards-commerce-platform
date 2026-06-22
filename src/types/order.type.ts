@@ -20,11 +20,13 @@ export type OrderCreateFormValues = {
   address: string;
   note?: string;
   couponId?: string;
+  totalAmount: number;
   bill?: string;
   items: {
     quantity: number;
     unitPrice: number;
     productId: string;
+    productName: string;
   }[];
 };
 

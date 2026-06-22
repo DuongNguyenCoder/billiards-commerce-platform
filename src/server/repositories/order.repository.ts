@@ -23,11 +23,29 @@ const orderSelect = {
   updatedAt: true,
 } as const;
 
+const orderDetail = {
+  id: true,
+  customerId: true,
+  couponId: true,
+  fullName: true,
+  phone: true,
+  email: true,
+  address: true,
+  note: true,
+  bill: true,
+  totalAmount: true,
+  discount: true,
+  items: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 export const orderRepository = {
   findById: (id: string) =>
     prisma.order.findUnique({
       where: { id },
-      select: orderSelect,
+      select: orderDetail,
     }),
 
   findMany: (
@@ -51,9 +69,6 @@ export const orderRepository = {
         phone: filters?.phone,
         email: filters?.email,
         status: filters?.status,
-        item: filters?.item
-          ? { contains: filters.item, mode: "insensitive" }
-          : undefined,
       },
       orderBy: filters?.orderBy ?? [{ createdAt: "desc" }],
       take: pagination?.take,
@@ -97,9 +112,6 @@ export const orderRepository = {
         phone: where?.phone,
         email: where?.email,
         status: where?.status,
-        item: where?.item
-          ? { contains: where.item, mode: "insensitive" }
-          : undefined,
       },
     }),
 };

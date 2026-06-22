@@ -36,7 +36,6 @@ export const orderItemSchema = z.object({
 export const createOrderItemSchema = orderItemSchema
   .omit({
     orderId: true,
-    productName: true,
     totalPrice: true,
   })
   .extend({

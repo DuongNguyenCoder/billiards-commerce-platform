@@ -23,7 +23,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "rounded-2xl border bg-background transition-all",
+        "rounded-2xl border border-white/30 bg-gradient-to-b from-white/90 via-[#f8fbff]/85 to-[#e8f4fb]/90 backdrop-blur-md transition-all",
         "p-3",
         "flex gap-3",
         isSelected && "border-primary ring-1 ring-primary/30",
@@ -31,16 +31,26 @@ export function ProductCard({
       )}
     >
       {/* image */}
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted xs:h-24 xs:w-24">
+      <div className="relative h-20 w-20 shrink-0 rounded-xl bg-muted xs:h-24 xs:w-24">
         {product?.image && (
           <Image
             src={product.image}
             alt={product.name}
             fill
             sizes="96px"
-            className="object-cover"
+            className="object-cover overflow-hidden"
           />
         )}
+        <span
+          className={cn(
+            "absolute -top-1.5 -left-1.5 shrink-0 rounded-full px-2 py-1 text-[10px] font-medium",
+            isOutOfStock
+              ? "bg-red-100 text-red-600"
+              : "bg-emerald-100 text-emerald-600",
+          )}
+        >
+          {isOutOfStock ? "Hết hàng" : `${product.stock}`}
+        </span>
       </div>
 
       {/* content */}
@@ -50,17 +60,6 @@ export function ProductCard({
             <h3 className="line-clamp-2 text-sm font-medium leading-snug xs:text-base">
               {product.name}
             </h3>
-
-            <span
-              className={cn(
-                "shrink-0 rounded-full px-2 py-1 text-[10px] font-medium",
-                isOutOfStock
-                  ? "bg-red-100 text-red-600"
-                  : "bg-emerald-100 text-emerald-600",
-              )}
-            >
-              {isOutOfStock ? "Hết hàng" : `Còn ${product.stock}`}
-            </span>
           </div>
 
           <p className="text-sm font-semibold text-primary xs:text-base">
@@ -98,7 +97,7 @@ export function ProductCard({
               type="button"
               disabled={isOutOfStock}
               onClick={() => onIncrease(product)}
-              className="h-9 rounded-full px-4 text-sm font-medium border active:scale-95 disabled:opacity-50"
+              className="h-9 border-amber-50 rounded-full px-4 text-sm font-medium border active:scale-95 disabled:opacity-50"
             >
               Chọn
             </button>

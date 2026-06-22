@@ -46,11 +46,11 @@ export const LoginForm = () => {
     >
       {/* Brand */}
       <div className="mb-8 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950">
-          <Car size={18} className="text-white" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-background">
+          ĐK
         </div>
-        <span className="text-sm font-medium tracking-tight text-zinc-900">
-          Auto Thọ Xuân
+        <span className="text-sm font-medium tracking-tight">
+          Đình Khoa Billard
         </span>
       </div>
 
@@ -184,7 +184,7 @@ export const LoginForm = () => {
         <span className="text-xs text-zinc-400">hoặc</span>
         <div className="h-px flex-1 bg-zinc-100" />
       </div>
-      <p className="mt-5 text-center text-[13px] text-zinc-500">
+      {/* <p className="mt-5 text-center text-[13px] text-zinc-500">
         Chưa có tài khoản?{" "}
         <Link
           href="/dang-ky"
@@ -192,7 +192,7 @@ export const LoginForm = () => {
         >
           Đăng ký ngay
         </Link>
-      </p>
+      </p> */}
     </form>
   );
 };

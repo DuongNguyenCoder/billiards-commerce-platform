@@ -161,7 +161,6 @@ export const CustomerDetailAdmin = ({
               <tr>
                 <th className="px-4 py-3">Mã đơn</th>
                 <th className="px-4 py-3">Liên hệ</th>
-                <th className="px-4 py-3">Sản phẩm</th>
                 <th className="px-4 py-3">Trạng thái</th>
                 <th className="px-4 py-3">Ngày tạo</th>
                 <th className="px-4 py-3">Hành động</th>
@@ -200,9 +199,7 @@ export const CustomerDetailAdmin = ({
                           {order.email ?? "-"}
                         </div>
                       </td>
-                      <td className="max-w-xs px-4 py-4 wrap-break-word">
-                        {order.item}
-                      </td>
+
                       <td className="px-4 py-4">
                         <div className="space-y-2">
                           <Badge
@@ -226,7 +223,9 @@ export const CustomerDetailAdmin = ({
                           >
                             {statusOptions.map((status) => (
                               <option key={status} value={status}>
-                                {status}
+                                {status === "PENDING"
+                                  ? "Chưa xác nhận"
+                                  : "Hoàn thành"}
                               </option>
                             ))}
                           </select>

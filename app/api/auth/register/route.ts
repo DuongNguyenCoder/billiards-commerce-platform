@@ -3,10 +3,12 @@ import { authService } from "@/server/services/auth.service";
 import { registerSchema } from "@/validations";
 import { handleApiError, successResponse } from "@/server/http/api-response";
 import { setAccessTokenCookie } from "@/server/auth/cookies";
+import { requireAdmin } from "@/lib/auth/guards";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  await requireAdmin();
   try {
     console.log("Success 1");
     const body = await request.json();

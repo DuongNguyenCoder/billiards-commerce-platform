@@ -16,7 +16,7 @@ const authQueryKey = ["auth", "me"] as const;
 const parseApiResponse = async <T>(response: Response) => {
   const text = await response.text();
 
-  console.log("Raw response =>", text);
+  // console.log("Raw response =>", text);
 
   const payload = JSON.parse(text);
 

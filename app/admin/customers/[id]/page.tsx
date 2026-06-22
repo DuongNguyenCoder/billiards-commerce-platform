@@ -9,8 +9,6 @@ export default async function AdminCustomerDetailPage({
 }: AdminCustomerDetailPageProps) {
   const { id } = await params;
 
-  console.log("ID CUSTOMER => ", id);
-
   return (
     <div className="space-y-6 p-6">
       <CustomerDetailAdmin customerId={id} />

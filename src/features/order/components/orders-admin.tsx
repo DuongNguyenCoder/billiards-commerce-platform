@@ -12,6 +12,8 @@ import {
 } from "@/features/order/hooks";
 import type { DbOrderStatus, DbOrderWithCustomer } from "@/types/database";
 import Image from "next/image";
+import Link from "next/link";
+import { Eye } from "lucide-react";
 
 const statusOptions: DbOrderStatus[] = ["PENDING", "PROCESSED"];
 
@@ -23,6 +25,8 @@ export const OrdersAdmin = () => {
   const [statusFilter, setStatusFilter] = useState<"" | DbOrderStatus>("");
   const [sortDirection, setSortDirection] = useState<"desc" | "asc">("desc");
   const [statusMap, setStatusMap] = useState<Record<string, DbOrderStatus>>({});
+
+  const [billOpen, setBillOpen] = useState(false);
 
   const query: OrderListParams = useMemo(
     () => ({
@@ -136,7 +140,6 @@ export const OrdersAdmin = () => {
           <table className="min-w-full border-collapse text-left text-sm">
             <thead className="border-b bg-muted/40">
               <tr className="text-foreground">
-                <th className="px-5 py-3 font-medium">Mã đơn</th>
                 <th className="px-5 py-3 font-medium">Khách hàng</th>
                 <th className="px-5 py-3 font-medium">Liên hệ</th>
                 <th className="px-5 py-3 font-medium">Địa chỉ</th>
@@ -175,9 +178,6 @@ export const OrdersAdmin = () => {
                       key={order.id}
                       className="border-b transition-colors hover:bg-muted/30 last:border-b-0"
                     >
-                      {/* Order ID */}
-                      <td className="px-5 py-4 font-semibold">{order.id}</td>
-
                       {/* Customer */}
                       <td className="px-5 py-4">
                         <div className="font-medium">{order.fullName}</div>
@@ -205,13 +205,15 @@ export const OrdersAdmin = () => {
                       {/* Bill image */}
                       <td className="px-5 py-4">
                         {order.bill ? (
-                          <Image
-                            src={order.bill}
-                            alt={`Bill ${order.id}`}
-                            width={56}
-                            height={56}
-                            className="rounded-xl border border-border object-cover"
-                          />
+                          <div onClick={() => setBillOpen(true)}>
+                            <Image
+                              src={order.bill}
+                              alt={`Bill ${order.id}`}
+                              width={56}
+                              height={56}
+                              className="rounded-xl border border-border object-cover cursor-pointer overflow-hidden bg-muted"
+                            />
+                          </div>
                         ) : (
                           <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground">
                             No bill
@@ -220,8 +222,8 @@ export const OrdersAdmin = () => {
                       </td>
 
                       {/* Status */}
-                      <td className="px-5 py-4">
-                        <div className="space-y-2">
+                      <td className="px-3 py-4">
+                        <div className="space-y-2 flex flex-col">
                           <Badge variant={badgeVariant}>{order.status}</Badge>
 
                           <select
@@ -236,7 +238,9 @@ export const OrdersAdmin = () => {
                           >
                             {statusOptions.map((status) => (
                               <option key={status} value={status}>
-                                {status}
+                                {status === "PENDING"
+                                  ? "Chưa xác nhận"
+                                  : "Hoàn thành"}
                               </option>
                             ))}
                           </select>
@@ -250,18 +254,31 @@ export const OrdersAdmin = () => {
 
                       {/* Actions */}
                       <td className="px-5 py-4">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={
-                            updateMutation.isPending ||
-                            selectedStatus === order.status
-                          }
-                          onClick={() => handleUpdateStatus(order)}
-                        >
-                          Save
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            asChild
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                          >
+                            <Link href={`/admin/orders/${order.id}`}>
+                              <Eye />
+                              Chi tiết
+                            </Link>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={
+                              updateMutation.isPending ||
+                              selectedStatus === order.status
+                            }
+                            onClick={() => handleUpdateStatus(order)}
+                          >
+                            Save
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );

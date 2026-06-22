@@ -200,3 +200,60 @@
     background: var(--muted);
   }
 }
+
+.shine-text {
+  background: linear-gradient(
+    120deg,
+    #7dd3fc 15%,
+    #ffffff 35%,
+    #bae6fd 50%,
+    #ffffff 65%,
+    #60a5fa 85%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 3.5s linear infinite;
+
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@keyframes shine {
+  from {
+    background-position: -200% center;
+  }
+  to {
+    background-position: 200% center;
+  }
+}
+
+.shine-cyan {
+  background: linear-gradient(120deg, #67e8f9 20%, #ffffff 40%, #22d3ee 60%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 3s linear infinite;
+
+  text-shadow:
+    0 0 8px rgba(34, 211, 238, 0.25),
+    0 0 16px rgba(34, 211, 238, 0.18);
+}
+
+.shine-silver {
+  background: linear-gradient(
+    120deg,
+    #94a3b8 15%,
+    #ffffff 35%,
+    #e2e8f0 50%,
+    #ffffff 65%,
+    #cbd5e1 85%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 4s linear infinite;
+
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+}

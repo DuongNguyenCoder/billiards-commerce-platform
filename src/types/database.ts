@@ -2,6 +2,7 @@ import type {
   Coupon,
   Customer,
   Order,
+  OrderItem,
   Product,
   ProductType,
   User,
@@ -22,6 +23,7 @@ export type DbCustomerWithOrders = Customer & {
 
 export type DbOrderWithCustomer = Order & {
   customer: Customer | null;
+  items: OrderItem[] | null;
 };
 
 export type DbProductType = ProductType;

@@ -9,7 +9,7 @@ type AdminShellProps = {
 };
 export function AdminShell({ children, email }: AdminShellProps) {
   return (
-    <div className="flex min-h-screen overflow-hidden bg-background">
+    <div className="flex min-h-screen bg-background">
       <AdminSidebar />
 
       <div className="flex flex-1 flex-col bg-muted/20">

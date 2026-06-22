@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { ProductCard } from "./product-card";
-import type { DbProduct, OrderCreateFormValues } from "@/types";
+import type { DbProduct } from "@/types";
 
 type ProductGridProps = {
   products: DbProduct[];
-  selectedItems: OrderCreateFormValues["items"];
+  selectedItems: Map<string, number>;
   onIncrease: (product: DbProduct) => void;
   onDecrease: (productId: string) => void;
 };
@@ -17,79 +16,39 @@ export function ProductGrid({
   onIncrease,
   onDecrease,
 }: ProductGridProps) {
-  const [search, setSearch] = useState("");
-
-  const selectedMap = useMemo(() => {
-    return new Map(
-      selectedItems.map((item) => [item.productId, item.quantity]),
+  if (!products.length) {
+    return (
+      <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+        Hiện chưa có sản phẩm nào.
+      </div>
     );
-  }, [selectedItems]);
-
-  const filteredProducts = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    if (!keyword) return products;
-
-    return products.filter((product) =>
-      [product.name].some((field) => field.toLowerCase().includes(keyword)),
-    );
-  }, [products, search]);
-
-  const selectedCount = useMemo(() => {
-    return selectedItems.reduce((sum, item) => sum + item.quantity, 0);
-  }, [selectedItems]);
-
-  if (!products?.length) return <div></div>;
+  }
 
   return (
-    <section className="space-y-4">
-      {/* search */}
-      <div className="sticky top-0 z-10 bg-background pb-2">
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Tìm sản phẩm..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-11 w-full rounded-xl border px-4 text-sm outline-none"
-          />
-        </div>
-
-        {selectedCount > 0 ? (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Đã chọn {selectedCount} sản phẩm
-          </p>
-        ) : null}
+    <section className="px-3 pb-24">
+      {/* FEED HEADER SPACING */}
+      <div className="mb-3">
+        <h2 className="text-base font-semibold text-blue-50 text-center drop-shadow-[0_0_10px_rgba(45,89,121,0.25)]">
+          Ngọn - Chuôi - Tẩy - Phụ Kiện
+        </h2>
       </div>
 
-      {/* empty products */}
-      {products.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Hiện chưa có sản phẩm nào.
-        </div>
-      ) : null}
+      {/* PRODUCT LIST */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+        {products.map((product) => {
+          const qty = selectedItems.get(product.id) ?? 0;
 
-      {/* empty search */}
-      {products.length > 0 && filteredProducts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Không tìm thấy sản phẩm phù hợp.
-        </div>
-      ) : null}
-
-      {/* product list */}
-      {filteredProducts.length > 0 ? (
-        <div className="space-y-3">
-          {filteredProducts.map((product) => (
+          return (
             <ProductCard
               key={product.id}
               product={product}
-              selectedQuantity={selectedMap.get(product.id) ?? 0}
+              selectedQuantity={qty}
               onIncrease={onIncrease}
               onDecrease={onDecrease}
             />
-          ))}
-        </div>
-      ) : null}
+          );
+        })}
+      </div>
     </section>
   );
 }

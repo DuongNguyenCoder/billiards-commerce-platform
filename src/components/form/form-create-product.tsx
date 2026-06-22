@@ -2,8 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { uploadImage } from "@/lib/upload-image";
 import { DbProductType } from "@/types";
 import { CreateProductInput, UpdateProductInput } from "@/validations";
+import Image from "next/image";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -42,7 +44,7 @@ export const ProductCreateForm = ({
   title = "Chi tiết sản phẩm",
 }: ProductFormProps) => {
   const [serverError, setServerError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [loadingUpload, setLoadingUpload] = useState(false);
 
   const isEdit = Boolean(initialData);
 
@@ -67,6 +69,7 @@ export const ProductCreateForm = ({
 
   const type = watch("type");
   const isActive = watch("isActive");
+  const preview = watch("image");
 
   const onSubmitForm = async (values: CreateProductInput) => {
     try {
@@ -80,6 +83,20 @@ export const ProductCreateForm = ({
       setServerError(
         error instanceof Error ? error.message : "Không thể lưu sản phẩm.",
       );
+    }
+  };
+
+  const handleUpload = async (file?: File) => {
+    if (!file) return;
+
+    try {
+      setLoadingUpload(true);
+
+      const res = await uploadImage(file);
+
+      setValue("image", res.secure_url);
+    } finally {
+      setLoadingUpload(false);
     }
   };
 
@@ -137,11 +154,25 @@ export const ProductCreateForm = ({
 
         {/* Image */}
         <div className="space-y-2">
-          <label className="text-sm font-medium">Ảnh sản phẩm</label>
-          <Input
-            placeholder="https://example.com/image.jpg"
-            {...register("image")}
-          />
+          <label className="block">
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handleUpload(e.target.files?.[0])}
+            />
+
+            <div className="cursor-pointer rounded-lg border border-dashed p-3 text-center text-sm hover:bg-muted">
+              {loadingUpload ? "Đang upload..." : "Tải ảnh sản phẩm"}
+            </div>
+          </label>
+
+          {/* preview */}
+          {preview && (
+            <div className="relative h-50 w-50 overflow-hidden rounded-lg">
+              <Image src={preview} alt="bill" fill className="object-cover" />
+            </div>
+          )}
           {errors.image && (
             <p className="text-sm text-red-600">{errors.image.message}</p>
           )}

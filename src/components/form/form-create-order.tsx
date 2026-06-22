@@ -4,12 +4,13 @@ import { useFieldArray, useForm } from "react-hook-form";
 
 import { DbProduct, OrderCouponOption, OrderCreateFormValues } from "@/types";
 import { ProductGrid } from "@/features/product/components/product-grid";
-import { OrderSummary } from "@/features/order/components/order-summary";
-import { useState } from "react";
-import { CustomerFields } from "@/components/form/customer-fields";
+import { useEffect, useMemo, useState } from "react";
 import { useCouponValidation } from "@/features/coupon";
-import { PaymentUpload } from "@/features/order/components/payment-upload";
 import { StickyCartBar } from "@/components/checkout/sticky-cart-bar";
+import { FloatingSearch } from "@/components/common/floating-search";
+import { CheckoutSheet } from "@/components/checkout/checkout-sheet";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CreateOrderInput, createOrderSchema } from "@/validations";
 
 type Props = {
   products: DbProduct[];
@@ -21,24 +22,45 @@ export function OrderCreateForm({ products }: Props) {
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [openCheckout, setOpenCheckout] = useState(false);
+  const [search, setSearch] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const form = useForm<OrderCreateFormValues>({
+  const debouncedSearch = useDebounce(search, 250);
+
+  const filteredProducts = useMemo(() => {
+    const keyword = debouncedSearch.trim().toLowerCase();
+
+    if (!keyword) return products;
+
+    return products.filter((product) =>
+      [product.name].some((field) => field.toLowerCase().includes(keyword)),
+    );
+  }, [products, debouncedSearch]);
+
+  const form = useForm<CreateOrderInput>({
+    resolver: zodResolver(createOrderSchema),
     defaultValues: {
       fullName: "",
       phone: "",
-      email: "",
+      email: undefined,
+      totalAmount: 0,
+      discount: 0,
       address: "",
       note: "",
       couponId: undefined,
       bill: "",
+      status: "PENDING",
       items: [],
     },
   });
 
-  const { control, watch } = form;
-
+  const {
+    control,
+    watch,
+    formState: { errors },
+  } = form;
+  console.log("Error State in form create: ", errors);
   const {
     fields: items,
     append,
@@ -52,6 +74,21 @@ export function OrderCreateForm({ products }: Props) {
 
   const watchedItems = watch("items");
 
+  const selectedMap = useMemo(() => {
+    return new Map(watchedItems.map((item) => [item.productId, item.quantity]));
+  }, [watchedItems]);
+
+  const subtotal = useMemo(() => {
+    return watchedItems.reduce(
+      (sum, item) => sum + item.quantity * item.unitPrice,
+      0,
+    );
+  }, [watchedItems]);
+
+  const total = useMemo(() => {
+    return subtotal - (appliedCoupon?.discount ?? 0);
+  }, [subtotal, appliedCoupon]);
+
   const handleIncrease = (product: DbProduct) => {
     const index = items.findIndex((item) => item.productId === product.id);
 
@@ -60,6 +97,7 @@ export function OrderCreateForm({ products }: Props) {
         productId: product.id,
         quantity: 1,
         unitPrice: product.price,
+        productName: product.name,
       });
 
       return;
@@ -119,95 +157,94 @@ export function OrderCreateForm({ products }: Props) {
     form.setValue("couponId", undefined);
   };
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const submitOrder = async (values: OrderCreateFormValues) => {
     try {
       setIsSubmitting(true);
-      setSuccess(false);
 
       const payload = {
         ...values,
         discount: appliedCoupon?.discount ?? 0,
-        totalAmount:
-          values.items.reduce(
-            (sum, item) => sum + item.quantity * item.unitPrice,
-            0,
-          ) - (appliedCoupon?.discount ?? 0),
+        totalAmount: total,
       };
 
       const res = await fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Create order failed");
+      if (!res.ok) {
+        throw new Error("Create order failed");
+      }
 
       form.reset();
-
       replace([]);
 
       setCouponCode("");
       setAppliedCoupon(null);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setSuccess(true);
-    } catch (err) {
-      console.error(err);
-      setSuccess(false);
+      setOpenCheckout(false);
+    } catch (error) {
+      console.error(error);
     } finally {
       setIsSubmitting(false);
     }
-  });
+  };
+
+  const onSubmit = form.handleSubmit(submitOrder);
 
   return (
-    <section className="mx-auto max-w-xl p-4 pb-28">
-      <h2 className="mb-3 text-lg font-semibold">Tạo đơn hàng</h2>
+    <section className="mx-auto max-w-7xl p-4 pb-28">
       <form onSubmit={onSubmit} className="space-y-4">
-        <CustomerFields form={form} />
-
+        <FloatingSearch
+          value={search}
+          onChange={setSearch}
+          open={isSearchOpen}
+          setOpen={setIsSearchOpen}
+        />
         <ProductGrid
-          products={products}
-          selectedItems={watchedItems}
+          products={filteredProducts}
+          selectedItems={selectedMap}
           onIncrease={handleIncrease}
           onDecrease={handleDecrease}
         />
-        <OrderSummary
-          products={products}
-          items={watchedItems}
-          couponCode={couponCode}
-          appliedCoupon={appliedCoupon}
-          isApplyingCoupon={couponValidation.isPending}
-          onCouponChange={setCouponCode}
-          onApplyCoupon={handleApplyCoupon}
-          onClearCoupon={handleClearCoupon}
-          onDecrease={handleDecrease}
-        />
-
-        <details className="mt-3">
-          <summary className="text-sm font-medium">
-            Thanh toán & Upload bill
-          </summary>
-
-          <PaymentUpload
-            value={form.watch("bill")}
-            onChange={(url) => form.setValue("bill", url)}
-          />
-        </details>
 
         <StickyCartBar
           items={watchedItems}
-          // total={total}
           discount={appliedCoupon?.discount ?? 0}
           onCheckout={() => setOpenCheckout(true)}
         />
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {isSubmitting ? "Đang xử lý..." : "Đặt hàng"}
-        </button>
+        <CheckoutSheet
+          open={openCheckout}
+          onClose={() => setOpenCheckout(false)}
+          form={form}
+          items={watchedItems}
+          subtotal={subtotal}
+          discount={appliedCoupon?.discount ?? 0}
+          total={total}
+          onSubmit={onSubmit}
+          couponCode={couponCode}
+          isApplyingCoupon={couponValidation.isPending}
+          appliedCoupon={appliedCoupon}
+          onCouponChange={setCouponCode}
+          onApplyCoupon={handleApplyCoupon}
+          onClearCoupon={handleClearCoupon}
+          isSubmitting={isSubmitting}
+        />
       </form>
     </section>
   );
+}
+
+function useDebounce<T>(value: T, delay = 250) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debounced;
 }
