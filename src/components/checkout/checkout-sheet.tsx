@@ -301,7 +301,7 @@ export function CheckoutSheet({
 // ── Primitives ──────────────────────────────────────────────
 
 const fieldBase =
-  "h-[44px] rounded-[10px] border-border pl-9 text-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/30";
+  "h-[44px] rounded-[10px] border-border pl-9 text-[16px] placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/30";
 
 const fieldError =
   "border-destructive bg-destructive/5 focus-visible:ring-destructive/30";
