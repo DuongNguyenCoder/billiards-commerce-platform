@@ -2,7 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://your-domain.com",
+  process.env.NEXT_PUBLIC_FRONTEND_URL,
+  "https://billiards-commerce-platform.vercel.app",
   "http://localhost:3000",
 ]);
 
