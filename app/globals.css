@@ -1,26 +1,202 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ======================
+     CORE COLORS
+  ====================== */
+
+  --background: #f8fafc;
+  --foreground: #16212b;
+
+  --card: #ffffff;
+  --card-foreground: #16212b;
+
+  --popover: #ffffff;
+  --popover-foreground: #16212b;
+
+  /* Brand */
+  --primary: #2d5979;
+  --primary-hover: #244a64;
+  --primary-foreground: #ffffff;
+
+  /* Support */
+  --secondary: #e8f0f5;
+  --secondary-foreground: #2d5979;
+
+  --accent: #d7e6f1;
+  --accent-foreground: #244a64;
+
+  /* States */
+  --muted: #edf2f7;
+  --muted-foreground: #475569;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* Borders */
+  --border: #dbe4ec;
+  --input: #dbe4ec;
+  --ring: #2d5979;
+
+  /* Radius */
+  --radius: 0.75rem;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16212b;
+  --sidebar-primary: #2d5979;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f0f5;
+  --sidebar-accent-foreground: #2d5979;
+  --sidebar-border: #dbe4ec;
+  --sidebar-ring: #2d5979;
+}
+
+/* ======================
+   DARK MODE
+====================== */
+
+.dark {
+  --background: #0f1720;
+  --foreground: #f8fafc;
+
+  --card: #182531;
+  --card-foreground: #f8fafc;
+
+  --popover: #182531;
+  --popover-foreground: #f8fafc;
+
+  --primary: #4c7da0;
+  --primary-hover: #5b8eb2;
+  --primary-foreground: #ffffff;
+
+  --secondary: #243746;
+  --secondary-foreground: #dce8f2;
+
+  --accent: #1f3342;
+  --accent-foreground: #dce8f2;
+
+  --muted: #1a2934;
+  --muted-foreground: #94a3b8;
+
+  --destructive: #ef4444;
+  --border: #2b3d4b;
+  --input: #2b3d4b;
+  --ring: #4c7da0;
 }
 
 @theme inline {
+  /* Breakpoints */
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* Mapping */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
   --font-mono: var(--font-geist-mono);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply font-sans scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  p {
+    @apply leading-7;
+  }
+
+  a {
+    @apply text-primary transition-colors duration-200;
+  }
+
+  a:hover {
+    color: var(--primary-hover);
+  }
+
+  button {
+    @apply transition-all duration-200 cursor-pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply bg-background border border-input rounded-lg text-foreground;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: white;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--muted);
+  }
 }
